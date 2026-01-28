@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>TIC TAC TOE MOBILE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial, Helvetica, sans-serif;
+    color:white;
+}
+
+#game{
+    width:95%;
+    max-width:360px;
+    text-align:center;
+}
+
+h1{
+    margin-bottom:10px;
+    font-size:26px;
+    letter-spacing:2px;
+}
+
+#status{
+    margin-bottom:15px;
+    font-size:18px;
+}
+
+#board{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+.cell{
+    width:100%;
+    aspect-ratio:1/1;
+    background:#111;
+    border-radius:15px;
+    font-size:48px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    user-select:none;
+    box-shadow:0 0 15px rgba(0,0,0,0.6);
+    transition:0.2s;
+}
+
+.cell:active{
+    transform:scale(0.95);
+}
+
+.cell.X{
+    color:#00eaff;
+    text-shadow:0 0 15px #00eaff;
+}
+
+.cell.O{
+    color:#ff0055;
+    text-shadow:0 0 15px #ff0055;
+}
+
+#reset{
+    margin-top:20px;
+    padding:12px;
+    width:100%;
+    font-size:18px;
+    border:none;
+    border-radius:20px;
+    background:#00eaff;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#reset:active{
+    transform:scale(0.96);
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+    <h1>❌ TIC TAC TOE ⭕</h1>
+    <div id="status">Turno: X</div>
+
+    <div id="board">
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+    </div>
+
+    <button id="reset">Reiniciar Juego</button>
+</div>
+
+<script>
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+const resetBtn = document.getElementById("reset");
+
+let currentPlayer = "X";
+let gameActive = true;
+
+const winConditions = [
+    [0,1,2],
+    [3,4,5],
+    [6,7,8],
+    [0,3,6],
+    [1,4,7],
+    [2,5,8],
+    [0,4,8],
+    [2,4,6]
+];
+
+cells.forEach((cell, index)=>{
+    cell.addEventListener("click", ()=>{
+        if(cell.textContent !== "" || !gameActive) return;
+
+        cell.textContent = currentPlayer;
+        cell.classList.add(currentPlayer);
+
+        checkResult();
+    });
+});
+
+function checkResult(){
+    let roundWon = false;
+
+    for(let i=0;i<winConditions.length;i++){
+        const [a,b,c] = winConditions[i];
+
+        if(
+            cells[a].textContent &&
+            cells[a].textContent === cells[b].textContent &&
+            cells[a].textContent === cells[c].textContent
+        ){
+            roundWon = true;
+            break;
+        }
+    }
+
+    if(roundWon){
+        statusText.textContent = "🎉 Ganó: " + currentPlayer;
+        gameActive = false;
+        return;
+    }
+
+    let draw = true;
+    cells.forEach(cell=>{
+        if(cell.textContent === "") draw = false;
+    });
+
+    if(draw){
+        statusText.textContent = "😐 Empate";
+        gameActive = false;
+        return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusText.textContent = "Turno: " + currentPlayer;
+}
+
+resetBtn.addEventListener("click", resetGame);
+
+function resetGame(){
+    currentPlayer = "X";
+    gameActive = true;
+    statusText.textContent = "Turno: X";
+    cells.forEach(cell=>{
+        cell.textContent = "";
+        cell.classList.remove("X","O");
+    });
+}
+</script>
+
+</body>
+</html>
